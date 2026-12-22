@@ -4,6 +4,13 @@ namespace Task4.Services.Helper;
 
 public interface IMoveHelperService
 {
-    Task<string> AskAsync(string question, IReadOnlyList<string> moveTitles, IReadOnlyList<ConversationMessage> history, CancellationToken cancellationToken);
+    Task<string> AskAsync(
+        string question,
+        IReadOnlyList<string> moveTitles,
+        int playerScore,
+        int computerScore,
+        IReadOnlyList<RecentRound> recentRounds,
+        IReadOnlyList<ConversationMessage> history,
+        CancellationToken cancellationToken);
 
 }

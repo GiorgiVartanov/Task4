@@ -123,6 +123,11 @@ public sealed class GameController(
 
         if (validator.Validate(request.MoveTitles) is { } error) return BadRequest(new ErrorResponse(error));
 
+        if (request.PlayerScore < 0 || request.ComputerScore < 0)
+        {
+            return BadRequest(new ErrorResponse("Scores cannot be negative."));
+        }
+
         var history = request.ConversationHistory ?? [];
 
         if (history.Count > HelperConstants.HistoryMaxMessages ||
@@ -133,11 +138,28 @@ public sealed class GameController(
                 message.Content.Length > HelperConstants.HistoryMessageMaxLength))
             return BadRequest(new ErrorResponse("Conversation history is invalid."));
 
+        var recentRounds = request.RecentRounds ?? [];
+
+        if (recentRounds.Count > HelperConstants.RecentRoundHistoryMaxCount ||
+            recentRounds.Any(round =>
+                round is null ||
+                string.IsNullOrWhiteSpace(round.PlayerMoveTitle) ||
+                string.IsNullOrWhiteSpace(round.ComputerMoveTitle) ||
+                round.PlayerMoveTitle.Length > GameConstants.MoveTitleMaxLength ||
+                round.ComputerMoveTitle.Length > GameConstants.MoveTitleMaxLength ||
+                !Enum.IsDefined(round.Outcome)))
+        {
+            return BadRequest(new ErrorResponse("Recent round context is invalid."));
+        }
+
         try
         {
             var answer = await helper.AskAsync(
                 request.Question,
                 request.MoveTitles!,
+                request.PlayerScore,
+                request.ComputerScore,
+                recentRounds,
                 history,
                 cancellationToken);
 

@@ -58,11 +58,18 @@ export const initializeHelperChat = () => {
       const response = await askHelper(
         question,
         gameState.moveTitles,
+        gameState.playerScore,
+        gameState.computerScore,
+        gameState.recentRounds,
         conversationHistory.slice(0, -1).slice(-6),
       )
       if (requestGeneration === conversationGeneration) {
-        appendMessage("assistant", response.answer)
-        conversationHistory.push({ role: "assistant", content: response.answer })
+        const answer = typeof response.answer === "string" ? response.answer.trim() : ""
+        const displayAnswer =
+          answer ||
+          "I couldn't form an answer just now. Try asking about the current score, moves, rules, recent rounds, or strategy."
+        appendMessage("assistant", displayAnswer)
+        conversationHistory.push({ role: "assistant", content: displayAnswer })
       }
     } catch (error) {
       if (requestGeneration === conversationGeneration) {

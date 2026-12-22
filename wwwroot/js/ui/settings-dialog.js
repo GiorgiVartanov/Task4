@@ -231,6 +231,7 @@ export const initializeSettingsDialog = () => {
     gameState.moveTitles = [...DEFAULT_MOVE_TITLES]
     gameState.playerScore = 0
     gameState.computerScore = 0
+    gameState.recentRounds = []
     clearHelperChat()
     renderMoveButtons()
     renderScores()

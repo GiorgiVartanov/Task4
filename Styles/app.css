@@ -79,6 +79,11 @@ textarea:focus {
   box-shadow: none !important;
 }
 
+.settings-search-input:focus-within {
+  outline: none;
+  box-shadow: none;
+}
+
 .move-drag-handle:active {
   cursor: grabbing;
 }

@@ -1,3 +1,4 @@
+import { RECENT_ROUND_HISTORY_MAX_COUNT } from "../constants/game-constants.js"
 import { ROUND_RESULT_BASE_CLASSES, ROUND_RESULT_STYLES } from "../constants/round-result-styles.js"
 import { revealRound } from "../api/reveal-round.js"
 import { startRound } from "../api/start-round.js"
@@ -52,6 +53,13 @@ const playRound = async (playerMoveIndex) => {
 
     if (result.outcome === "win") gameState.playerScore++
     if (result.outcome === "lose") gameState.computerScore++
+    gameState.recentRounds.push({
+      playerMoveTitle,
+      computerMoveTitle: result.computerMoveTitle,
+      outcome: result.outcome,
+    })
+
+    if (gameState.recentRounds.length > RECENT_ROUND_HISTORY_MAX_COUNT) gameState.recentRounds.shift()
 
     renderScores()
     const style = ROUND_RESULT_STYLES[result.outcome]
