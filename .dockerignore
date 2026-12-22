@@ -1,0 +1,11 @@
+.git/
+.agents/
+.aws/
+.codex/
+.data-protection-keys/
+.env
+.verify-output/
+.vs/
+bin/
+obj/
+node_modules/

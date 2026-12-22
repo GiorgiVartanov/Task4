@@ -1,0 +1,151 @@
+@{
+    ViewData["Title"] = "Game";
+    ViewData["WideLayout"] = true;
+}
+
+@Html.AntiForgeryToken()
+
+<div id="requestError" class="alert alert-error hidden mb-3" role="alert"></div>
+
+<header class="navbar mb-4 min-h-14 rounded-box bg-base-300 px-3 shadow">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-ghost">
+        <span class="icon-[lucide--arrow-left] text-lg"></span>
+        Go back
+    </a>
+    <div class="ml-auto flex gap-2">
+        <button id="openHelperButton" class="btn btn-ghost">
+            <span class="icon-[lucide--bot] text-lg"></span>
+            AI chatbot
+        </button>
+        <button id="openSettingsButton" class="btn btn-secondary">
+            <span class="icon-[lucide--settings] text-lg"></span>
+            Settings
+        </button>
+    </div>
+</header>
+
+<div class="game-layout grid flex-1 grid-cols-1 items-stretch gap-6 xl:grid-cols-[minmax(25rem,28rem)_minmax(36rem,1fr)]">
+    <aside class="game-side-panel card min-h-0 w-full bg-base-300 shadow">
+        <div class="card-body">
+            <h2 class="card-title">Choose a move to play</h2>
+            <section id="moveButtons" class="mt-2 grid grid-cols-3 gap-3"></section>
+        </div>
+    </aside>
+
+    <main class="flex min-w-0 flex-col">
+        <section class="scoreboard stats mb-6 w-full bg-base-300 shadow">
+            <div class="stat place-items-center">
+                <div class="stat-title">You</div>
+                <div id="playerScore" class="stat-value text-success">0</div>
+            </div>
+            <div class="stat place-items-center">
+                <div class="stat-title">CPU</div>
+                <div id="computerScore" class="stat-value text-error">0</div>
+            </div>
+        </section>
+
+        <section class="mb-8 mt-6 flex items-center justify-center gap-6">
+            <div class="card w-52 bg-base-300 shadow sm:w-64">
+                <div class="card-body items-center p-5 text-center">
+                    <div class="text-xs uppercase opacity-60">You</div>
+                    <div id="playerChoice" class="min-h-8 text-xl font-bold">?</div>
+                </div>
+            </div>
+            <div class="text-3xl font-black text-accent">VS</div>
+            <div class="card w-52 bg-base-300 shadow sm:w-64">
+                <div class="card-body items-center p-5 text-center">
+                    <div class="text-xs uppercase opacity-60">CPU</div>
+                    <div id="computerChoice" class="min-h-8 text-xl font-bold">?</div>
+                </div>
+            </div>
+        </section>
+
+        <p id="roundResult" class="mb-6 min-h-12 text-center text-3xl font-extrabold">
+            Choose your move!
+        </p>
+    </main>
+</div>
+
+<dialog id="settingsDialog" class="modal">
+    <div id="settingsModalPanel" class="modal-box flex h-[65vh] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg flex-col p-0">
+        <div class="border-b border-base-300 px-6 py-4">
+            <button
+                id="closeSettingsButton"
+                type="button"
+                class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3"
+                aria-label="Close">
+                <span class="icon-[lucide--x] text-lg"></span>
+            </button>
+            <h2 class="pr-10 text-lg font-bold">Settings</h2>
+            <p class="mt-1 text-sm opacity-70">
+                Drag to reorder moves. Each move beats the moves directly above it.
+            </p>
+            <div class="mt-4 flex gap-2">
+                <label class="input input-bordered flex-1 items-center gap-2">
+                    <span class="icon-[lucide--search] text-base opacity-60"></span>
+                    <input
+                        id="moveSearchInput"
+                        type="search"
+                        class="grow"
+                        placeholder="Search moves..." />
+                </label>
+                <button id="resetMovesButton" type="button" class="btn btn-ghost">
+                    <span class="icon-[lucide--rotate-ccw] text-lg"></span>
+                    Reset
+                </button>
+            </div>
+            <button id="addMovesButton" class="btn btn-success mt-3 w-full">
+                <span class="icon-[lucide--plus] text-lg"></span>
+                Add moves
+            </button>
+        </div>
+        <div class="settings-scroll min-h-0 flex-1 overflow-y-auto px-6 py-4">
+            <ul id="settingsMoveList" class="flex flex-col gap-2"></ul>
+        </div>
+        <div
+            id="settingsCloseError"
+            class="mx-4 mb-4 hidden rounded-box bg-error px-4 py-2 text-center text-sm font-bold text-error-content"
+            role="alert"></div>
+    </div>
+</dialog>
+
+<dialog id="helperDialog" class="modal">
+    <div class="modal-box flex h-[65vh] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg flex-col p-0">
+        <div class="border-b border-base-300 p-6">
+            <form method="dialog">
+                <button
+                    class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3"
+                    aria-label="Close">
+                    <span class="icon-[lucide--x] text-lg"></span>
+                </button>
+            </form>
+            <h2 class="pr-10 text-lg font-bold">AI chatbot</h2>
+            <p class="mt-1 text-sm opacity-70">Ask about your moves, rules, or strategy.</p>
+        </div>
+        <div
+            id="helperMessages"
+            class="settings-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-6"
+            aria-live="polite"></div>
+        <div class="border-t border-base-300 p-6">
+            <div id="helperError" class="alert alert-error mb-2 hidden" role="alert"></div>
+            <form id="helperForm" class="flex items-end gap-2">
+                <textarea
+                    id="helperInput"
+                    class="textarea textarea-bordered min-h-12 flex-1 resize-none"
+                    maxlength="500"
+                    rows="2"
+                    placeholder="Ask about the rules"></textarea>
+                <button
+                    id="helperSendButton"
+                    class="btn btn-primary w-20 justify-center"
+                    type="submit">
+                    Send
+                </button>
+            </form>
+        </div>
+    </div>
+</dialog>
+
+@section Scripts {
+    <script type="module" src="~/js/main.js" asp-append-version="true"></script>
+}

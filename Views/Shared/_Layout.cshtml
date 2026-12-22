@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Move Battle</title>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="flex min-h-screen flex-col">
+    <main class="page-main mx-auto flex w-full @(ViewData["WideLayout"] is true ? "max-w-[1720px]" : "max-w-6xl") flex-1 flex-col px-4 py-6">
+        @RenderBody()
+    </main>
+
+    <footer class="border-t border-base-300 bg-base-200 px-4 py-4 text-center text-sm opacity-80">
+        <p class="mx-auto max-w-300">
+            <strong>How fair play works:</strong> before you choose, the server locks in its computer move with a cryptographic commitment. After the round, it reveals the move and secret used to create that commitment, so the result can be checked independently and cannot be changed after your choice.
+        </p>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
