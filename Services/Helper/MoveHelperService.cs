@@ -52,14 +52,6 @@ public sealed class MoveHelperService : IMoveHelperService
         IReadOnlyList<ConversationMessage> history,
         CancellationToken cancellationToken)
     {
-        if (IsGameNameQuestion(question))
-        {
-            var currentMoves = string.Join(", ", moveTitles);
-
-            return $"This game is called Rock Paper Scissors and much more! It currently uses {moveTitles.Count} " +
-                $"moves: {currentMoves}. To add moves, click Settings, then click Add moves.";
-        }
-
         if (string.IsNullOrWhiteSpace(configuration["GROQ_API_KEY"]))
         {
             throw new InvalidOperationException("The helper is not configured yet. Add GROQ_API_KEY to the server environment.");
@@ -68,33 +60,6 @@ public sealed class MoveHelperService : IMoveHelperService
         var messages = BuildMessages(question, moveTitles, playerScore, computerScore, recentRounds, history);
 
         return await RunToolLoopAsync(messages, moveTitles, cancellationToken);
-    }
-
-    private static bool IsGameNameQuestion(string question)
-    {
-        var normalizedQuestion = string.Join(
-            " ",
-            question
-                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-                .Select(word => new string(
-                    word
-                        .Where(char.IsLetterOrDigit)
-                        .Select(char.ToLowerInvariant)
-                        .ToArray())));
-
-        return normalizedQuestion is
-            "what game is it" or
-            "what game is this" or
-            "what game is it called" or
-            "what game are we playing" or
-            "what is the game called" or
-            "whats the game called" or
-            "what is this game called" or
-            "whats this game called" or
-            "what is the name of this game" or
-            "whats the name of this game" or
-            "name of this game" or
-            "whats it called";
     }
 
     private List<object> BuildMessages(

@@ -11,6 +11,7 @@ namespace Task4.Controllers;
 
 [Route("api/game")]
 public sealed class GameController(
+    ILogger<GameController> logger,
     IMoveListValidator validator,
     IMoveListService moveListService,
     IGameRulesService rules,
@@ -162,6 +163,9 @@ public sealed class GameController(
                 recentRounds,
                 history,
                 cancellationToken);
+
+            logger.LogInformation("AI helper question: {Question}", request.Question);
+            logger.LogInformation("AI helper answer: {Answer}", answer);
 
             return new JsonResult(new AskHelperResponse(answer));
         }
